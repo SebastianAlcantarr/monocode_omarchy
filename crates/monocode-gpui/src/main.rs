@@ -459,7 +459,7 @@ fn main() {
             cx.open_window(
                 WindowOptions {
                     window_bounds: Some(bounds),
-                    window_min_size: Some(size(px(820.), px(520.))),
+                    window_min_size: Some(size(px(280.), px(320.))),
                     window_decorations: workspace
                         .preferences
                         .wayland_decorations(cx.compositor_name()),
@@ -474,7 +474,7 @@ fn main() {
                         title: Some("Monocode Native".into()),
                         // Windows also drops its caption: the app's drag areas
                         // hit-test as the caption and the frame still resizes.
-                        appears_transparent: cfg!(any(target_os = "macos", target_os = "windows")),
+                        appears_transparent: true,
                         traffic_light_position: if cfg!(target_os = "macos") {
                             // Original macOS chrome: 12 pt left inset, with
                             // 14 pt native buttons centered in the 40 pt bar.

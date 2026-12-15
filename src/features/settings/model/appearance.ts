@@ -329,7 +329,7 @@ export function applyThemeDarkLightness(value: number) {
   );
   document.documentElement.style.setProperty(
     "--theme-dark-lightness",
-    `${insetLayoutApplied() ? THEME_DARK_LIGHTNESS_DEFAULT : next}%`,
+    `${next}%`,
   );
   refreshNativeTint();
   return next;
@@ -340,14 +340,10 @@ export function applyThemeTint(hue: number, saturation: number) {
   const nextSaturation = Math.round(
     clamp(saturation, THEME_SATURATION_MIN, THEME_SATURATION_MAX),
   );
-  const inset = insetLayoutApplied();
-  document.documentElement.style.setProperty(
-    "--theme-hue",
-    String(inset ? THEME_HUE_DEFAULT : nextHue),
-  );
+  document.documentElement.style.setProperty("--theme-hue", String(nextHue));
   document.documentElement.style.setProperty(
     "--theme-saturation",
-    `${inset ? THEME_SATURATION_DEFAULT : nextSaturation}%`,
+    `${nextSaturation}%`,
   );
   refreshNativeTint();
   return { hue: nextHue, saturation: nextSaturation };
@@ -520,7 +516,6 @@ function opaqueWindowBackground(): Rgb {
 /** Compose both shared CSS tints into the native fill, including the shell's
  * base tint, so the steady page and a newly exposed resize edge match. */
 function nativeWindowOpacity(): number {
-  if (insetLayoutActive()) return INSET_GLASS_OPACITY;
   const style = getComputedStyle(document.documentElement);
   const glass = clamp(
     Number.parseFloat(style.getPropertyValue("--sidebar-opacity")) ||
@@ -552,14 +547,11 @@ function glassFadeMs(): number {
  * overtaken is dropped rather than left to settle last.
  */
 export function syncNativeGlass(scheme: ColorScheme) {
-  // The inset layout stays opaque on Linux, where compositor blur is not
-  // guaranteed. Honor its saved glass choice before the shell's CSS class
-  // arrives too: launch and theme refreshes must not fall back to classic glass.
   const inset = insetLayoutActive() || loadInsetLayout();
   const enabled =
     scheme === "dark" &&
     (inset
-      ? !IS_LINUX && loadInsetGlass()
+      ? loadInsetGlass()
       : !IS_LINUX || loadBodyGlass());
   const root = document.documentElement;
   const generation = ++glassSyncGeneration;
@@ -662,7 +654,7 @@ export function saveSidebarBlur(value: number) {
 export function applySidebarBlur(value: number) {
   const next = Math.round(clamp(value, SIDEBAR_BLUR_MIN, SIDEBAR_BLUR_MAX));
   void invoke("set_window_background_blur", {
-    radius: insetLayoutActive() ? INSET_BLUR_RADIUS : next,
+    radius: next,
   });
   return next;
 }

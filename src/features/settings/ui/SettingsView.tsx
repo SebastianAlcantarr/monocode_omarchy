@@ -2305,18 +2305,16 @@ function AppearancePage({ appearance }: { appearance: AppearanceSettings }) {
             id="inset-glass"
             label="Transparent window"
             description={
-              IS_LINUX
-                ? "The window stays opaque on Linux."
-                : glassDisabled
-                  ? "Light mode keeps the window opaque. Your dark-mode choice is remembered."
-                  : "Show the desktop through the window. Turn off to keep the window opaque."
+              glassDisabled
+                ? "Light mode keeps the window opaque. Your dark-mode choice is remembered."
+                : "Show the desktop through the window. Turn off to keep the window opaque."
             }
           >
             <Toggle
               label="Transparent window"
               on={appearance.insetGlass}
               onChange={appearance.onInsetGlass}
-              disabled={glassDisabled || IS_LINUX}
+              disabled={glassDisabled}
             />
           </Row>
         ) : null}
@@ -2348,10 +2346,8 @@ function AppearancePage({ appearance }: { appearance: AppearanceSettings }) {
         </Row>
       </Group>
 
-      {inset ? null : (
-        <>
-          <Group
-            title="Color"
+      <Group
+        title="Color"
             description="Hue and saturation tint every surface. Lightness only moves the dark theme."
           >
             <Row
@@ -2405,7 +2401,7 @@ function AppearancePage({ appearance }: { appearance: AppearanceSettings }) {
                 disabled={glassDisabled}
               />
             </Row>
-          </Group>
+      </Group>
 
           <Group
             title="Translucency"
@@ -2458,8 +2454,6 @@ function AppearancePage({ appearance }: { appearance: AppearanceSettings }) {
               />
             </Row>
           </Group>
-        </>
-      )}
 
       <ChatBackgroundCard appearance={appearance} />
 
@@ -4457,7 +4451,7 @@ function Row({
     <div
       id={id ? settingDomId(id) : undefined}
       data-setting-id={id}
-      className={`settings-row flex items-start gap-6 border-b border-content/5 px-4 py-3.5 transition-colors last:border-b-0 ${
+      className={`settings-row flex flex-col gap-3 border-b border-content/5 px-4 py-3.5 transition-colors last:border-b-0 @min-[480px]/settings:flex-row @min-[480px]/settings:items-start @min-[480px]/settings:gap-6 ${
         flash ? "bg-accent/10" : ""
       }`}
     >
@@ -4469,7 +4463,7 @@ function Row({
           </p>
         ) : null}
       </div>
-      <div className="settings-row-control flex min-w-0 max-w-[60%] shrink-0 flex-wrap items-center justify-end gap-2">
+      <div className="settings-row-control flex w-full min-w-0 shrink-0 flex-wrap items-center justify-start gap-2 @min-[480px]/settings:w-auto @min-[480px]/settings:max-w-[60%] @min-[480px]/settings:justify-end">
         {children}
       </div>
     </div>

@@ -203,7 +203,7 @@ impl Tokens {
 /// Platforms whose compositor blurs the desktop behind the window: macOS
 /// vibrancy and Windows Acrylic. Linux blur is compositor-dependent, so it
 /// stays opaque rather than exposing the raw desktop.
-pub(crate) const GLASS_PLATFORM: bool = cfg!(any(target_os = "macos", target_os = "windows"));
+pub(crate) const GLASS_PLATFORM: bool = true;
 pub(crate) fn window_glass(p: &crate::settings::Preferences, system_light: bool) -> bool {
     GLASS_PLATFORM && p.theme != "light" && !(p.theme == "system" && system_light)
 }

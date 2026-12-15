@@ -484,11 +484,11 @@ html.is-mac.has-native-glass.has-native-glass-tint:not(.theme-light)
    white in light. A workspace
    theme swaps the colours through the `--wt-*` variables. */
 html.layout-inset {
-  --inset-surface: var(--wt-dark-surface, #0d0d0d);
-  --inset-panel: var(--wt-dark-panel, #060606);
-  --inset-glass-alpha: 0.8;
+  --inset-surface: var(--wt-dark-surface, hsl(var(--theme-hue, 0) var(--theme-saturation, 0%) var(--theme-dark-lightness, 5%)));
+  --inset-panel: var(--wt-dark-panel, hsl(var(--theme-hue, 0) var(--theme-saturation, 0%) calc(var(--theme-dark-lightness, 5%) * 0.5)));
+  --inset-glass-alpha: var(--sidebar-opacity, 0.8);
   --inset-panel-alpha: 0.4;
-  --inset-wash: hsl(0 0% 92% / 0.05);
+  --inset-wash: transparent;
   /* The card's edge, and every rule inside it and the sidebar, so the
      separators sit no brighter than the hairline around them. */
   --inset-stroke: color-mix(in srgb, var(--color-content) 4%, transparent);

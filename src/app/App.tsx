@@ -1286,6 +1286,44 @@ function Workspace({
   const [sessionSidebarOpen, setSessionSidebarOpen] = useState(
     loadSessionSidebarOpen,
   );
+  const autoCollapsedSidebarRef = useRef(false);
+  const autoCollapsedRailRef = useRef(false);
+  useEffect(() => {
+    const NARROW_WIDTH = 900;
+    const VERY_NARROW_WIDTH = 600;
+    const syncSidebarToWidth = () => {
+      const narrow = window.innerWidth < NARROW_WIDTH;
+      if (narrow) {
+        setSessionSidebarOpen((open) => {
+          if (open) {
+            autoCollapsedSidebarRef.current = true;
+            return false;
+          }
+          return open;
+        });
+      } else if (autoCollapsedSidebarRef.current) {
+        autoCollapsedSidebarRef.current = false;
+        setSessionSidebarOpen(true);
+      }
+
+      const veryNarrow = window.innerWidth < VERY_NARROW_WIDTH;
+      if (veryNarrow) {
+        setProjectRailOpen((open) => {
+          if (open) {
+            autoCollapsedRailRef.current = true;
+            return false;
+          }
+          return open;
+        });
+      } else if (autoCollapsedRailRef.current) {
+        autoCollapsedRailRef.current = false;
+        setProjectRailOpen(true);
+      }
+    };
+    syncSidebarToWidth();
+    window.addEventListener("resize", syncSidebarToWidth);
+    return () => window.removeEventListener("resize", syncSidebarToWidth);
+  }, []);
   const tabCloseScope = "project" as const;
   const currentProjectDock = findProjectTerminal(projectTerminals, projectCwd);
   const dockVisible = !!currentProjectDock?.open;
