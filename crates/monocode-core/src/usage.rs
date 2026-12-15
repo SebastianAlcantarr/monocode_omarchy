@@ -133,6 +133,9 @@ pub fn fetch_for(
     profile: &crate::accounts::Profile,
     model: Option<&str>,
 ) -> Result<Snapshot, FetchError> {
+    if kind == Kind::Antigravity {
+        return fetch_antigravity(model);
+    }
     if kind == Kind::Devin {
         return fetch_devin();
     }
@@ -175,6 +178,65 @@ pub fn fetch_for(
         ));
     }
     Ok(snapshot)
+}
+
+fn fetch_antigravity(model: Option<&str>) -> Result<Snapshot, FetchError> {
+    let output = std::process::Command::new("agy")
+        .args(["-p", "/usage", "--output-format", "json"])
+        .output()
+        .map_err(|err| FetchError::unavailable(format!("Failed to run agy: {err}")))?;
+    if !output.status.success() {
+        return Err(FetchError::unavailable(
+            "agy /usage failed; sign in with agy login, then refresh usage.",
+        ));
+    }
+    let value: Value = serde_json::from_slice(&output.stdout)
+        .map_err(|err| FetchError::failed(format!("Invalid agy /usage JSON: {err}")))?;
+    let groups = value["command"]["data"]["groups"]
+        .as_array()
+        .ok_or_else(|| FetchError::unavailable("No usage groups returned by agy."))?;
+    let want_3p = model.is_some_and(|m| {
+        let lower = m.to_lowercase();
+        lower.contains("claude") || lower.contains("gpt")
+    });
+    let group = groups
+        .iter()
+        .find(|g| {
+            let name = g["name"].as_str().unwrap_or("");
+            if want_3p {
+                name.contains("Claude") || name.contains("GPT")
+            } else {
+                name.contains("Gemini")
+            }
+        })
+        .or_else(|| groups.first())
+        .ok_or_else(|| FetchError::unavailable("No matching usage group in agy."))?;
+    let buckets = group["buckets"]
+        .as_array()
+        .ok_or_else(|| FetchError::unavailable("No usage buckets in agy."))?;
+    let mut windows = Vec::new();
+    for bucket in buckets {
+        let minutes = match bucket["window"].as_str() {
+            Some("5h") => 300,
+            Some("weekly") => 10_080,
+            _ => continue,
+        };
+        let Some(remaining) = bucket["remaining_fraction"].as_f64() else {
+            continue;
+        };
+        windows.push(Window {
+            used_percent: (1.0 - remaining.clamp(0.0, 1.0)) * 100.0,
+            minutes,
+            resets_at: timestamp(&bucket["reset_time"]),
+        });
+    }
+    if windows.is_empty() {
+        return Err(FetchError::unavailable("No usage windows returned by agy."));
+    }
+    Ok(Snapshot {
+        windows,
+        ..Default::default()
+    })
 }
 
 fn fetch_devin() -> Result<Snapshot, FetchError> {
